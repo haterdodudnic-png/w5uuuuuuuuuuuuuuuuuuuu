@@ -1,0 +1,18 @@
+[Unit]
+Description=HomuraOS SweetBliss UI
+After=homura-input.service systemd-user-sessions.service
+Wants=homura-input.service
+[Service]
+User=homura
+SupplementaryGroups=video input tty audio
+Environment=HOME=/home/homura LD_LIBRARY_PATH=/usr/lib/homura
+Environment=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/opt/homura/bin
+Environment=LIBGL_ALWAYS_SOFTWARE=1 MOZ_ENABLE_WAYLAND=0
+RuntimeDirectory=homura
+RuntimeDirectoryMode=0777
+ExecStartPre=+/bin/mkdir -p /run/homura/pex
+ExecStartPre=+/bin/chmod 0777 /run/homura/pex
+ExecStart=/opt/homura/bin/compositor -- /usr/lib/homura/homura-start
+Restart=always
+[Install]
+WantedBy=multi-user.target

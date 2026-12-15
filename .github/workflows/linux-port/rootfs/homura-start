@@ -1,0 +1,9 @@
+#!/bin/sh
+# Sessão SweetBliss: roda dentro do compositor (HOMURA_DISPLAY já definido por ele)
+export PATH="$PATH:/opt/homura/bin"
+export LD_LIBRARY_PATH=/usr/lib/homura
+cd "$HOME"
+[ -x /opt/homura/bin/esh ] && [ -f "$HOME/.yutanirc" ] && /opt/homura/bin/esh "$HOME/.yutanirc" &
+/opt/homura/bin/panel --really &
+sleep 1
+exec /opt/homura/bin/terminal
