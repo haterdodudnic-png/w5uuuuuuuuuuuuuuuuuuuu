@@ -11,9 +11,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Extrair linux-port.zip
+      - name: Preparar código-fonte e linux-port
         run: |
-          unzip -o .github/workflows/linux-port.zip -d .
+          unzip -o *.zip -d .
+          cp -r .github/workflows/linux-port ./linux-port
           sed -i 's/\r$//' ./linux-port/*.sh
           chmod +x ./linux-port/*.sh
 
