@@ -1,0 +1,8 @@
+[Unit]
+Description=HomuraOS input bridge (evdev -> /dev/kbd, /dev/mouse)
+After=systemd-udevd.service
+[Service]
+ExecStart=/opt/homura/bin/homura-input
+Restart=always
+[Install]
+WantedBy=multi-user.target
