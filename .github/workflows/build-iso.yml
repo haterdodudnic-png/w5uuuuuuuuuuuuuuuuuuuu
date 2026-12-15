@@ -13,7 +13,16 @@ jobs:
 
       - name: Preparar código-fonte e linux-port
         run: |
-          unzip -o *.zip -d .
+          mkdir -p _extracted
+          unzip -o *.zip -d _extracted
+          # Se o zip tiver apenas uma pasta raiz (ex: HomuraOS-main), move o conteúdo dela para a raiz atual
+          SUBDIR=$(find _extracted -mindepth 1 -maxdepth 1 -type d)
+          if [ $(echo "$SUBDIR" | wc -l) -eq 1 ] && [ $(find _extracted -mindepth 1 -maxdepth 1 | wc -l) -eq 1 ]; then
+            cp -rn "$SUBDIR"/. .
+          else
+            cp -rn _extracted/. .
+          fi
+          rm -rf _extracted
           cp -r .github/workflows/linux-port ./linux-port
           sed -i 's/\r$//' ./linux-port/*.sh
           chmod +x ./linux-port/*.sh
@@ -46,13 +55,19 @@ jobs:
 
       - name: Salvar logs (mesmo se falhar)
         if: always()
+        run: |
+          mkdir -p _logs
+          cp -f build.log mkiso.log _logs/ 2>/dev/null || true
+          for f in build-linux/obj/*.err; do
+            [ -e "$f" ] && cp "$f" "_logs/$(basename "$f" | tr '*' '_')"
+          done
+
+      - name: Upload logs
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: logs
-          path: |
-            build.log
-            mkiso.log
-            build-linux/obj/*.err
+          path: _logs/
           if-no-files-found: ignore
 
       - uses: actions/upload-artifact@v4
