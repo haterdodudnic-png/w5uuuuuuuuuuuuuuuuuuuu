@@ -26,9 +26,14 @@ jobs:
           ($B/compositor sleep 8 &) ; sleep 1
           HOMURA_DISPLAY=compositor timeout 5 $B/terminal || true
           test -s /tmp/fb.raw
-      - name: Gerar ISO
+            - name: Gerar ISO
         shell: bash
-        run: set -o pipefail; sudo ./linux-port/mkiso.sh 2>&1 | tee mkiso.log
+        run: |
+          set -o pipefail
+          sed -i 's/\r$//' ./linux-port/mkiso.sh
+          chmod +x ./linux-port/mkiso.sh
+          sudo ./linux-port/mkiso.sh 2>&1 | tee mkiso.log
+
       - name: Salvar logs (mesmo se falhar)
         if: always()
         uses: actions/upload-artifact@v4
